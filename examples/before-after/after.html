@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidewell, Saturday</title>
+<style>
+:root{--ink:#0b2a31;--soft:#44616a;--fog:#e8efee;--water:#0d6470;--deep:#0a4a54;--sand:#ead9ae;--buoy:#d63a0f;
+--display:"Avenir Next Condensed","Arial Narrow",sans-serif;--text:"Avenir Next","Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font:500 17px/1.5 var(--text);color:var(--ink);background:var(--fog)}
+header,.top,.low{max-width:1376px;margin:0 auto;padding:0 32px}
+header{display:flex;align-items:center;gap:32px;height:64px}
+header b{font:800 24px/1 var(--display);margin-right:auto}
+header a{color:var(--soft);text-decoration:none;padding:8px 0}
+header a.on{color:var(--ink);box-shadow:inset 0 -3px var(--buoy)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:end;padding-top:16px;padding-bottom:32px}
+h1{font:800 clamp(64px,6.4vw,92px)/.95 var(--display);letter-spacing:-2px}
+.top p{font-size:20px;line-height:1.45;min-height:87px}
+button{font:700 17px/1 var(--text);color:#fff;background:var(--buoy);border:0;border-radius:4px;height:52px;padding:0 24px;margin-top:20px;cursor:pointer}
+button:hover{background:#b52f0a}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button[disabled]{background:none;color:var(--ink);padding:0;cursor:default}
+.day{background:var(--deep);color:#fff}
+.in{position:relative;max-width:1376px;margin:0 auto;padding:0 32px}
+.plot{position:relative;margin-left:80px;height:184px}
+.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.dry{position:absolute;top:0;bottom:0;background:var(--sand);color:var(--ink)}
+.dry span{position:absolute;top:20px;left:16px;font-weight:700;line-height:1.3}
+.mark{position:absolute;transform:translateX(-50%);font-weight:700;white-space:nowrap}
+.lane{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center}
+.lane>b{font-weight:600}
+.track{position:relative;height:72px;border-top:1px solid #ffffff33}
+.les{position:absolute;top:8px;bottom:8px;background:#fff;color:var(--ink);border-radius:4px;padding:0 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.3;font-size:17px;white-space:nowrap}
+.les b{font-weight:700}
+.les.bad{background:var(--buoy);color:#fff}
+.axis{position:relative;margin-left:80px;height:48px;border-top:1px solid #ffffff33}
+.axis span{position:absolute;top:12px;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.low{display:grid;grid-template-columns:5fr 4fr 3fr;gap:64px;padding-top:40px;padding-bottom:56px}
+h2{font:800 32px/1.1 var(--display);margin-bottom:16px}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;gap:16px;padding:8px 0}
+li span:last-child{color:var(--soft);font-variant-numeric:tabular-nums}
+.link,.link:hover{background:none;color:var(--ink);padding:0;height:44px;margin-top:8px;text-decoration:underline;text-underline-offset:4px}
+.wind{font:800 72px/1 var(--display)}
+.list{display:none}
+@media(max-width:900px){
+header{padding:0 20px;gap:20px;height:64px}header a:not(.on){display:none}
+.top{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 20px 32px}h1{letter-spacing:-1px}.top p{font-size:17px}
+.in{padding:0}.dry span{font-size:0}.dry span::after{content:"Shallow";font-size:17px}.plot{margin:0;height:160px}.lane,.axis{display:none}
+.list{display:block;padding:8px 20px 20px}.list li{border-top:1px solid #ffffff33;padding:14px 0}.list li:first-child{border:0}.list li span:last-child{color:#fff}.list li.bad span{color:#ffc3ad}
+.low{grid-template-columns:minmax(0,1fr);gap:40px;padding:36px 20px 48px}}
+</style>
+<header><b>Tidewell</b><a class="on" href="#today">Tide</a><a href="#money">Deposits</a><a href="#places">Places</a><a href="#windy">Wind</a></header>
+<div class="top"><h1>Good water until three</h1>
+<div><p id="say"></p><button id="move">Move it to 12:00</button></div></div>
+<section class="day" id="today" aria-label="Today's tide and lessons"><div class="in">
+<div class="plot" id="plot"></div><div id="lanes"></div><div class="axis" id="axis"></div><ul class="list" id="list"></ul>
+</div></section>
+<div class="low">
+<section id="money"><h2>€45 in deposits is missing</h2><ul><li><span>Ada Lind</span><span>09:30, €15</span></li><li><span>Ben Okoro</span><span>11:30, €15</span></li><li><span>Sara Weiss</span><span id="sara"></span></li></ul><button class="link" id="copy">Copy a reminder</button></section>
+<section id="places"><h2>8 places are free</h2><ul id="free"></ul></section>
+<section id="windy"><h2>Wind</h2><p class="wind">14 kn</p></section>
+</div>
+<script>
+const A=6,B=20,HI=10+50/60,pc=h=>(h-A)/(B-A)*100+'%';
+const tide=h=>1.85+1.25*Math.cos(Math.PI*(h-HI)/(h<HI?6.17:6.25));
+const hm=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round(h%1*60)).padStart(2,'0');
+const L=[['Kids','Noa',7.5,6,8],['Beginners','Tom',9.5,8,8],['Improvers','Noa',11.5,5,6],['Private','Lea',13,2,2],['Beginners','Tom',17,3,8]];
+const $=i=>document.getElementById(i);
+const Y=v=>200-v/3.9*200;let d='M0 200';for(let i=0;i<=140;i++)d+=` L${i*10} ${Y(tide(A+i/10)).toFixed(1)}`;
+$('plot').innerHTML=`<div class="dry" style="left:${pc(15)};right:${100-(19.1-A)/14*100}%"><span>Too shallow to teach</span></div>
+<svg viewBox="0 0 1400 200" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L1400 200Z" fill="#16808d"/></svg>
+<span class="mark" style="left:${pc(HI)};top:72px">High 10:50, 3.1 m</span>`;
+$('axis').innerHTML=[8,10,12,14,16,18].map(h=>`<span style="left:${pc(h)}">${hm(h)}</span>`).join('');
+// p: 0 = the lesson is at 17:00, 1 = it has moved to 12:00
+window.setMove=p=>{L[4][2]=17-5*p;const done=p>=1,bad=p<.45;
+$('lanes').innerHTML=['Noa','Tom','Lea'].map(c=>`<div class="lane"><b>${c}</b><div class="track">${L.map((l,i)=>l[1]!==c?'':`<div class="les${i==4&&bad?' bad':''}" style="left:${pc(l[2])};width:${1.5/14*100}%"><b>${l[0]}</b><span>${i==4&&p>0&&p<1?hm(p<.5?17:12):hm(l[2])}, ${l[3]}/${l[4]}</span></div>`).join('')}</div></div>`).join('');
+$('list').innerHTML=[...L].sort((a,b)=>a[2]-b[2]).map(l=>`<li class="${l===L[4]&&bad?'bad':''}"><span>${hm(l[2])} ${l[0]}, ${l[1]}</span><span>${tide(l[2]).toFixed(1)} m, ${l[3]}/${l[4]}</span></li>`).join('');
+const t=done?'12:00':'17:00';$('sara').textContent=t+', €15';
+$('free').innerHTML=[['07:30 Kids',2],['11:30 Improvers',1],[t+' Beginners',5]].map(f=>`<li><span>${f[0]}</span><span>${f[1]} free</span></li>`).join('');
+$('say').textContent=done?'Five lessons, all of them on good water. 24 of 32 places are taken.':'Tom’s 17:00 beginners land on low tide, with 0.6 m of water. He is free at 12:00, when there is 2.9 m.';
+$('move').disabled=done;$('move').textContent=done?'Moved to 12:00':'Move it to 12:00'};
+setMove(0);
+$('copy').onclick=async e=>{await navigator.clipboard.writeText('Hi! Your €15 deposit for Saturday’s surf lesson is still open.');e.target.textContent='Copied'};
+$('move').onclick=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return setMove(1);const s=performance.now();(function f(n){const x=Math.min(1,(n-s)/700);setMove(x<1?1-(1-x)**3:1);x<1&&requestAnimationFrame(f)})(s)};
+</script>
+</html>

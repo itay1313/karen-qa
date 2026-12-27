@@ -6,6 +6,12 @@ Karen is a skill for Claude Code. She opens your page, or your whole app, in a r
 
 She is annoying. She is also right, and she brings the fix.
 
+[![A surf school dashboard before and after: violet cards and emoji become one tide chart](docs/before-after.gif)](docs/before-after.mp4)
+
+The same app and the same numbers, redesigned from her notes. Her script finds 19 on [the page before](examples/before-after/before.html) and none on [the page after](examples/before-after/after.html).
+
+This is what her notes look like on a page:
+
 ![A landing page with Karen's six notes circled in red pen](docs/marked.png)
 
 ```
